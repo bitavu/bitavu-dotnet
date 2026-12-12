@@ -8,8 +8,9 @@ under the `bitavucom` organization.
 1. Set the release version in `Bitavu.Client.csproj`. Update the install
    command in `README.md` and the package reference in
    `verification/Verification.csproj` to match.
-2. Run the [package checks](verification/README.md). They build the package,
-   audit its contents, and test it on .NET 10 and .NET 11.
+2. Run the [package checks](verification/README.md) on Windows. They build the
+   package, audit its contents, and test it on .NET 10, .NET 11 and .NET
+   Framework 4.8. On other systems the .NET Framework test is skipped.
 3. Open the successful **CI** run for the release commit on `main`. Download
    the `nuget-package` artifact and find the package SHA-256 in the
    verification step. CI keeps the artifact for seven days.
