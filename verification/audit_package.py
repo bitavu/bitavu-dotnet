@@ -9,7 +9,14 @@ from zipfile import ZipFile
 
 
 PACKAGE_ID = "Bitavu.Client"
-FRAMEWORKS = {"net10.0", "net11.0"}
+FRAMEWORKS = {"netstandard2.0", "net10.0", "net11.0"}
+# Dependency groups use NuGet manifest names. Only the netstandard2.0 assembly, used by
+# .NET Framework, depends on other packages.
+DEPENDENCIES = {
+    ".NETStandard2.0": {("System.Net.Http.Json", "10.0.16"), ("System.Text.Json", "10.0.16")},
+    "net10.0": set(),
+    "net11.0": set(),
+}
 DESCRIPTION = "PDF generation for .NET. Generate PDFs from Bitavu templates and JSON data with this C# client."
 TAGS = "bitavu pdf pdf-generation pdf-rendering reporting templates"
 ICON = "icon.png"
@@ -98,11 +105,17 @@ def audit(path):
         require(license_node.attrib == {"type": "expression"} and len(license_node) == 0,
                 "unexpected license metadata")
         dependencies = metadata.find(f"{namespace}dependencies")
-        require(not dependencies.attrib and len(dependencies) == len(FRAMEWORKS) and
-                {group.get("targetFramework") for group in dependencies} == FRAMEWORKS,
+        require(not dependencies.attrib and len(dependencies) == len(DEPENDENCIES) and
+                {group.get("targetFramework") for group in dependencies} == set(DEPENDENCIES),
                 "unexpected package frameworks")
-        require(all(group.tag == f"{namespace}group" and len(group.attrib) == 1 and len(group) == 0 and
-                    not (group.text or "").strip() for group in dependencies), "unexpected package dependencies")
+        for group in dependencies:
+            require(group.tag == f"{namespace}group" and len(group.attrib) == 1 and not (group.text or "").strip(),
+                    "unexpected package dependency group")
+            require(all(node.tag == f"{namespace}dependency" and len(node) == 0 and
+                        set(node.attrib) == {"id", "version", "exclude"} and node.get("exclude") == "Build,Analyzers"
+                        for node in group), "unexpected package dependency")
+            require({(node.get("id"), node.get("version")) for node in group} == DEPENDENCIES[group.get("targetFramework")],
+                    "unexpected package dependencies")
         require(all(not node.attrib and len(node) == 0 for node in metadata if node not in (license_node, dependencies)),
                 "unexpected manifest fields")
 

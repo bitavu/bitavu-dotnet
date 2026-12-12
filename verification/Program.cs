@@ -12,8 +12,11 @@ const string fixtureKey = "synthetic-test-value";
 const string operationId = "synthetic-operation-001";
 const string fixtureRequestId = "00000000-0000-4000-8000-000000000001";
 var fixtureData = JsonSerializer.SerializeToElement(new { itemCount = 12 });
-var frameworkVersion = new FrameworkName(AppContext.TargetFrameworkName!).Version;
-var framework = $"net{frameworkVersion.Major}.{frameworkVersion.Minor}";
+var targetFramework = new FrameworkName(AppContext.TargetFrameworkName!);
+// .NET Framework applications load the netstandard2.0 assembly.
+var framework = targetFramework.Identifier == ".NETFramework"
+    ? "netstandard2.0"
+    : $"net{targetFramework.Version.Major}.{targetFramework.Version.Minor}";
 
 using (var package = ZipFile.OpenRead(args.Single()))
 using (var packedDll = package.GetEntry($"lib/{framework}/Bitavu.Client.dll")!.Open())

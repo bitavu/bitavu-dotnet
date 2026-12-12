@@ -1,12 +1,13 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <TargetFrameworks>netstandard2.0;net10.0;net11.0</TargetFrameworks>
+    <LangVersion>14</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnableDefaultItems>false</EnableDefaultItems>
     <PackageId>Bitavu.Client</PackageId>
-    <Version>0.1.1</Version>
+    <Version>0.2.0</Version>
     <Authors>bitavu.com</Authors>
     <Description>PDF generation for .NET. Generate PDFs from Bitavu templates and JSON data with this C# client.</Description>
     <PackageProjectUrl>https://bitavu.com</PackageProjectUrl>
@@ -31,5 +32,10 @@
     <Compile Include="BitavuClient.cs;BitavuApiException.cs;BitavuPdf.cs;BitavuTemplates.cs" />
     <None Include="README.md;LICENSE;icon.png" Pack="true" PackagePath="/" />
     <InternalsVisibleTo Include="Bitavu.Client.Verification" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <Compile Include="NetStandardCompatibility.cs" />
+    <PackageReference Include="System.Net.Http.Json" Version="10.0.16" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
   </ItemGroup>
 </Project>
