@@ -2,12 +2,33 @@
 
 PDF generation for .NET. Generate PDFs from saved [Bitavu](https://bitavu.com)
 templates and JSON data in ASP.NET Core, worker services, WinForms, and WPF. The
-client targets .NET 11 and .NET 10 and has no additional package dependencies.
+client targets .NET 11 and .NET 10 with no additional package dependencies.
 WinForms and WPF projects can use it with `net11.0-windows` or `net10.0-windows`.
 
 ```sh
-dotnet add package Bitavu.Client --version 0.1.1
+dotnet add package Bitavu.Client --version 0.2.0
 ```
+
+### .NET Framework
+
+ASP.NET, WinForms, WPF, and Windows service applications on .NET Framework
+4.6.2 or later use the package's .NET Standard 2.0 build. It depends on
+`System.Text.Json` and `System.Net.Http.Json`, which NuGet installs with it.
+The API requires TLS 1.2. Applications that target .NET Framework 4.7 or later
+use the operating system's TLS settings, which include TLS 1.2 on supported
+Windows versions. If your application targets 4.6.2, enable TLS 1.2 through
+`ServicePointManager.SecurityProtocol` or retarget it to 4.8.
+
+- **SDK-style projects** generate the required binding redirects
+  automatically.
+- **Classic projects with `packages.config`**, including ASP.NET applications
+  with `web.config`, need binding redirects for the installed versions. Visual
+  Studio's NuGet package manager usually adds them. If an application reports
+  that it could not load `System.Memory` or `System.Text.Json`, add the
+  redirects to the application's configuration file.
+
+On .NET Framework, the client checks for cancellation before reading a
+response body but cannot interrupt a read that has already started.
 
 ## Configure the API key
 

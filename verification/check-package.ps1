@@ -28,6 +28,15 @@ try {
         if ($LASTEXITCODE -ne 0) { throw "Package verification failed on $target." }
     }
 
+    # .NET Framework 4.8 loads the netstandard2.0 assembly from the same package. It runs only on Windows.
+    if ($IsWindows) {
+        & "verification/bin/Release/net48/Bitavu.Client.Verification.exe" $package
+        if ($LASTEXITCODE -ne 0) { throw 'Package verification failed on net48.' }
+    }
+    else {
+        Write-Warning 'Skipped the net48 verification. Run this script on Windows to verify .NET Framework.'
+    }
+
     if ($env:GITHUB_OUTPUT) {
         Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "package=$package"
     }

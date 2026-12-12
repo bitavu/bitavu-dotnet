@@ -17,12 +17,23 @@ public sealed partial class BitavuClient
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         RespectNullableAnnotations = true,
     };
-    private static readonly HttpClient SharedHttpClient = new(new SocketsHttpHandler
-    {
-        AllowAutoRedirect = false,
-        UseCookies = false,
-        PooledConnectionLifetime = TimeSpan.FromMinutes(5),
-    })
+    private static readonly HttpClient SharedHttpClient = new(
+#if NET
+        new SocketsHttpHandler
+        {
+            AllowAutoRedirect = false,
+            UseCookies = false,
+            PooledConnectionLifetime = TimeSpan.FromMinutes(5),
+        }
+#else
+        // .NET Framework uses the operating system's TLS settings. TLS 1.2 is required.
+        new HttpClientHandler
+        {
+            AllowAutoRedirect = false,
+            UseCookies = false,
+        }
+#endif
+    )
     {
         Timeout = TimeSpan.FromSeconds(120),
         MaxResponseContentBufferSize = 32 * 1024 * 1024,
@@ -319,8 +330,9 @@ public sealed partial class BitavuClient
         }
     }
 
+    // .NET Framework leaves Content null on responses without a body.
     private static bool HasMediaType(HttpResponseMessage response, string mediaType) =>
-        string.Equals(response.Content.Headers.ContentType?.MediaType, mediaType, StringComparison.OrdinalIgnoreCase);
+        string.Equals(response.Content?.Headers.ContentType?.MediaType, mediaType, StringComparison.OrdinalIgnoreCase);
 
     private static string? GetHeader(HttpResponseMessage response, string name) =>
         response.Headers.TryGetValues(name, out var values) ? values.FirstOrDefault() : null;
@@ -343,6 +355,7 @@ public sealed partial class BitavuClient
             throw new ArgumentOutOfRangeException(parameterName, "Use a positive saved revision number.");
     }
 
+#if NET
     [GeneratedRegex(@"\A[A-Za-z0-9_-]{1,80}\z")]
     private static partial Regex TemplateIdPattern();
 
@@ -357,4 +370,20 @@ public sealed partial class BitavuClient
 
     [GeneratedRegex(@"\A[A-Z][A-Z0-9_]{1,63}\z")]
     private static partial Regex ErrorCodePattern();
+#else
+    private static readonly Regex TemplateIdPatternRegex = new(@"\A[A-Za-z0-9_-]{1,80}\z", RegexOptions.CultureInvariant);
+    private static Regex TemplateIdPattern() => TemplateIdPatternRegex;
+
+    private static readonly Regex IdempotencyKeyPatternRegex = new(@"\A[A-Za-z0-9_-]{16,128}\z", RegexOptions.CultureInvariant);
+    private static Regex IdempotencyKeyPattern() => IdempotencyKeyPatternRegex;
+
+    private static readonly Regex BearerTokenPatternRegex = new(@"\A[A-Za-z0-9_.~+/-]+=*\z", RegexOptions.CultureInvariant);
+    private static Regex BearerTokenPattern() => BearerTokenPatternRegex;
+
+    private static readonly Regex ApiHostPatternRegex = new(@"\Aapi(?:-[a-z0-9-]+)?\.bitavu\.com\z", RegexOptions.CultureInvariant);
+    private static Regex ApiHostPattern() => ApiHostPatternRegex;
+
+    private static readonly Regex ErrorCodePatternRegex = new(@"\A[A-Z][A-Z0-9_]{1,63}\z", RegexOptions.CultureInvariant);
+    private static Regex ErrorCodePattern() => ErrorCodePatternRegex;
+#endif
 }

@@ -12,7 +12,8 @@ Maintain the SDK in `bitavu/bitavu-dotnet`. The Studio application lives in a
 separate repository. Use the Studio `/v1` API contract when changing the
 client, and keep the C# examples in `README.md` aligned with the public API.
 Run `pwsh -File verification/check-package.ps1` from the SDK root to build,
-audit, and test the exact package on .NET 10 and .NET 11.
+audit, and test the exact package on .NET 10, .NET 11 and, on Windows,
+.NET Framework 4.8 through the netstandard2.0 build.
 
 Keep live Studio test credentials in the example application's .NET User
 Secrets. Use fictional data for examples and verification. Package only
