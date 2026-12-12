@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   verify:
-    if: github.repository == 'bitavu/bitavu-dotnet' && github.event.repository.private
+    if: github.repository == 'bitavu/bitavu-dotnet'
     # Windows runs the .NET Framework 4.8 verification as well as .NET 10 and .NET 11.
     runs-on: windows-latest
     steps:
